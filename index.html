@@ -931,24 +931,69 @@
     var COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444'];
 
     function burstConfetti() {
-      var dRect = demo.getBoundingClientRect();
+      var canvas = document.createElement('canvas');
+      canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998;';
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = window.innerWidth, H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      document.body.appendChild(canvas);
+      var ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
       var rRect = drop.getBoundingClientRect();
-      var cx = (rRect.left + rRect.width / 2) - dRect.left;
-      var cy = (rRect.top + rRect.height / 2) - dRect.top;
-      for (var i = 0; i < 34; i++) {
-        var p = document.createElement('span');
-        p.className = 'how-confetti';
-        var angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.3;
-        var dist = 36 + Math.random() * 68;
-        p.style.left = cx + 'px';
-        p.style.top = cy + 'px';
-        p.style.background = COLORS[i % COLORS.length];
-        p.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
-        p.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 14) + 'px');
-        p.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 540) + 'deg');
-        demo.appendChild(p);
-        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 950); })(p);
+      var ox = rRect.left + rRect.width / 2;
+      var oy = rRect.top + rRect.height / 2;
+      var pieces = [];
+      for (var i = 0; i < 140; i++) {
+        var fromTop = i >= 80;
+        var angle = fromTop ? (Math.PI * 0.5 + (Math.random() - 0.5) * 0.8) : (-Math.PI * 0.5 + (Math.random() - 0.5) * 2.2);
+        var speed = fromTop ? (2 + Math.random() * 5) : (7 + Math.random() * 14);
+        pieces.push({
+          x: fromTop ? Math.random() * W : ox + (Math.random() - 0.5) * 40,
+          y: fromTop ? -15 - Math.random() * 80 : oy,
+          vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 3,
+          vy: Math.sin(angle) * speed - (fromTop ? 0 : 4),
+          w: 8 + Math.random() * 8,
+          h: 5 + Math.random() * 6,
+          color: COLORS[i % COLORS.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          tilt: Math.random() * Math.PI * 2,
+          vtilt: 0.08 + Math.random() * 0.12
+        });
       }
+
+      var start = performance.now();
+      var duration = 2600;
+      function frame(now) {
+        var elapsed = now - start;
+        ctx.clearRect(0, 0, W, H);
+        var fade = elapsed > duration - 600 ? Math.max(0, (duration - elapsed) / 600) : 1;
+        for (var i = 0; i < pieces.length; i++) {
+          var p = pieces[i];
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.tilt += p.vtilt;
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.tilt));
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (elapsed < duration) {
+          requestAnimationFrame(frame);
+        } else if (canvas.parentNode) {
+          canvas.parentNode.removeChild(canvas);
+        }
+      }
+      requestAnimationFrame(frame);
     }
 
     var FUNNY_MSGS = [
