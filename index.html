@@ -175,6 +175,53 @@
     z-index: 200; max-width: calc(100vw - 24px); text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.25);
   }
   footer { color: var(--muted); font-size: 0.78rem; text-align: center; margin-top: 18px; }
+
+  /* Two-column poll layout: 25% sticky dates (left) + 75% restaurants (right) */
+  .tray-label { margin-bottom: 4px; }
+  .poll-grid {
+    display: grid; grid-template-columns: minmax(86px, 1fr) minmax(0, 3fr);
+    gap: 8px; align-items: start; margin-bottom: 14px;
+  }
+  .dates-col {
+    position: sticky; top: calc(var(--header-h, 96px) + 8px); z-index: 10;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 6px; box-shadow: 0 1px 2px rgba(0,0,0,.03); min-width: 0;
+  }
+  .dates-col.drop-target, .dates-col .chips.drop-target { outline: 2px dashed var(--accent); outline-offset: 1px; background: var(--accent-soft); }
+  .dates-head { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .dates-col .chips { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; min-height: 60px; }
+  .dates-col .chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    width: 100%; min-height: 50px; padding: 5px 3px; border-radius: 12px;
+    white-space: normal; text-align: center; line-height: 1.2;
+    background: var(--pastel-bg); border-color: var(--pastel-border); color: var(--pastel-text);
+  }
+  .dates-col .chip .d1 { font-size: 0.8rem; font-weight: 800; }
+  .dates-col .chip .d2 { font-size: 0.68rem; font-weight: 600; opacity: .9; }
+  .dates-col .chip.selected { background: #fff; border-color: var(--accent); color: var(--pastel-text); box-shadow: 0 0 0 3px rgba(59,130,246,.35); }
+  .dates-col .chips-empty { font-size: 0.72rem; text-align: center; line-height: 1.3; padding: 4px 0; }
+  .dates-tip { margin: 8px 0 0; font-size: 0.66rem; color: var(--muted); text-align: center; line-height: 1.3; }
+  .rest-col { min-width: 0; }
+  .rest-col .filters { margin-top: 0; }
+  .rest-col .group-title:first-child { margin-top: 4px; }
+  .rest-col .rest { padding: 10px 10px; overflow-wrap: anywhere; }
+  .rest-col .rest-title, .rest-col .price, .rest-col .slot { overflow-wrap: anywhere; }
+  .rest-col .slot .chip { max-width: 100%; }
+  @media (max-width: 480px) {
+    .rest-col .filter { padding: 6px 9px; font-size: 0.8rem; }
+    .rest-col .group-title { font-size: 0.72rem; }
+    .rest-col .badge { font-size: 0.74rem; padding: 3px 7px; }
+    .rest-col .badge.taxi { font-size: 0.78rem; padding: 3px 8px; }
+  }
+  @media (min-width: 768px) {
+    .poll-grid { gap: 16px; }
+    .dates-col { padding: 12px 10px; }
+    .dates-col .chip { min-height: 56px; }
+    .dates-col .chip .d1 { font-size: 0.95rem; }
+    .dates-col .chip .d2 { font-size: 0.78rem; }
+    .dates-tip { font-size: 0.76rem; }
+    .rest-col .rest { padding: 12px 14px; }
+  }
 </style>
 </head>
 <body>
@@ -184,15 +231,14 @@
       <h1>🍽️ PV Dinner Poll <span style="font-weight:500;color:var(--muted);font-size:.85rem">· Dec 26 – Jan 1</span></h1>
       <button class="tally-open" id="tallyOpenBtn" type="button">📊 Tally (<span id="tallyCountTop">0</span>)</button>
     </div>
-    <div class="tray-label"><span>Drag a date onto a restaurant</span><span class="progress-text" id="progressText">0 / 5 nights assigned</span></div>
-    <div class="chips" id="trayChips" aria-label="Unassigned dates"></div>
+    <div class="tray-label"><span>Drag a date onto a restaurant →</span><span class="progress-text" id="progressText">0 / 5 nights assigned</span></div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="select-hint" id="selectHint"></div>
   </div>
 </div>
 
 <div class="container">
-  <p class="intro">Pick a restaurant for each open dinner night. <b>Drag</b> a date chip onto a restaurant, or <b>tap</b> a date and then tap a restaurant. Places marked <b>🚕 Taxi / Ride</b> need a car or ride from the penthouse. When you're done, share your vote with the group.</p>
+  <p class="intro">Pick a restaurant for each open dinner night. <b>Drag</b> a date chip from the left column onto a restaurant, or <b>tap</b> a date and then tap a restaurant. Places marked <b>🚕 Taxi / Ride</b> need a car or ride from the penthouse. When you're done, share your vote with the group.</p>
 
   <section class="card ref" aria-label="Already booked reference">
     <h2>📌 Already booked · price &amp; quality benchmark</h2>
@@ -209,13 +255,21 @@
     </div>
   </section>
 
-  <div class="filters" role="group" aria-label="Filter restaurants">
-    <button class="filter" type="button" data-filter="all" aria-pressed="true">All (10)</button>
-    <button class="filter" type="button" data-filter="walk" aria-pressed="false">🚶 Walkable (5)</button>
-    <button class="filter" type="button" data-filter="taxi" aria-pressed="false">🚕 Taxi / Ride (5)</button>
+  <div class="poll-grid" id="pollGrid">
+    <aside class="dates-col" id="datesCol" aria-label="Dates to assign">
+      <div class="dates-head">Dates</div>
+      <div class="chips" id="trayChips" aria-label="Unassigned dates"></div>
+      <p class="dates-tip">Drag → onto a restaurant</p>
+    </aside>
+    <div class="rest-col" id="restCol">
+      <div class="filters" role="group" aria-label="Filter restaurants">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">All (10)</button>
+        <button class="filter" type="button" data-filter="walk" aria-pressed="false">🚶 Walkable (5)</button>
+        <button class="filter" type="button" data-filter="taxi" aria-pressed="false">🚕 Taxi / Ride (5)</button>
+      </div>
+      <div id="restaurants"></div>
+    </div>
   </div>
-
-  <div id="restaurants"></div>
 
   <section class="card" id="shareCard">
     <h2>🗳️ Your vote</h2>
@@ -353,8 +407,12 @@
   function rideTag(r) { return r.ride ? '🚕' : '🚶'; }
 
   function chipHTML(d, assigned) {
+    var label;
+    if (assigned) label = '<span>' + esc(d.short) + '</span><span class="g">· ' + d.guests + '</span>';
+    else if (d.id === 'd31') label = '<span class="d1">Thu 12/31</span><span class="d2">NYE · ' + d.guests + '</span>';
+    else label = '<span class="d1">' + esc(d.short) + '</span><span class="d2">' + d.guests + ' guests</span>';
     return '<div class="chip' + (assigned ? ' assigned' : '') + (selected === d.id ? ' selected' : '') + '" draggable="true" data-date="' + d.id + '" role="button" tabindex="0" aria-pressed="' + (selected === d.id) + '" aria-label="' + esc(d.label) + ', ' + d.guests + ' guests' + (assigned ? ', assigned' : '') + '">' +
-      '<span>' + esc(d.short) + '</span><span class="g">· ' + d.guests + '</span>' +
+      label +
       (assigned ? '<button type="button" class="x" data-remove="' + d.id + '" aria-label="Remove ' + esc(d.short) + '" draggable="false">×</button>' : '') +
       '</div>';
   }
@@ -381,7 +439,7 @@
   function render() {
     var p = state.picks;
     var tray = DATES.filter(function (d) { return !p[d.id]; });
-    $('trayChips').innerHTML = tray.length ? tray.map(function (d) { return chipHTML(d, false); }).join('') : '<span class="chips-empty">✓ All 5 nights assigned — drag a chip back here to change it</span>';
+    $('trayChips').innerHTML = tray.length ? tray.map(function (d) { return chipHTML(d, false); }).join('') : '<span class="chips-empty">✓ All 5 assigned</span>';
     RESTS.forEach(function (r) {
       var card = document.querySelector('.rest[data-rest="' + r.id + '"]');
       var slot = card.querySelector('.slot');
@@ -443,7 +501,7 @@
     if (!el || !el.closest) return null;
     var card = el.closest('.rest');
     if (card && !card.classList.contains('hidden')) return card;
-    if (el.closest('#tray')) return $('trayChips');
+    if (el.closest('#datesCol')) return $('datesCol');
     return null;
   }
   document.addEventListener('dragover', function (e) {
@@ -740,6 +798,11 @@
     toast(r === 'dup' ? b.name + "'s vote is already in the tally" : "Added " + b.name + "'s vote to the Group Tally ✓");
   }
   window.addEventListener('hashchange', handleHash);
+
+  function syncHeaderH() { document.documentElement.style.setProperty('--header-h', $('tray').getBoundingClientRect().height + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(syncHeaderH).observe($('tray'));
+  window.addEventListener('resize', syncHeaderH);
+  syncHeaderH();
 
   load();
   buildRestaurants();
