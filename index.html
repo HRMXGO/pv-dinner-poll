@@ -123,6 +123,14 @@
     font-size: 0.8rem; color: var(--muted);
   }
   .how-steps b { color: var(--text); }
+  .how-note {
+    margin: 7px 0 0; padding-top: 7px; border-top: 1px solid #eef0f3;
+    font-size: 0.78rem; color: var(--muted); line-height: 1.4;
+  }
+  .how-note b { color: var(--text); }
+  .how-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; vertical-align: baseline; }
+  .how-pill.walk { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .how-pill.taxi { background: var(--amber-soft); color: #b45309; border: 1px solid #fde68a; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
   h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); }
   .ref { border-color: #d1d5db; background: #fcfcfb; }
@@ -315,6 +323,7 @@
       <li>1. <b>Drag</b> a date chip into a restaurant's blue drop area.</li>
       <li>2. Type <b>your name</b> and hit <b>Share / Copy My Vote</b> at the bottom.</li>
     </ul>
+    <p class="how-note"><b>Note:</b> Two distance options from the penthouse — <span class="how-pill walk">Walkable</span> or <span class="how-pill taxi">Taxi / Ride</span>.</p>
   </section>
 
   <section class="card ref" aria-label="Already booked reference">
