@@ -8,7 +8,7 @@
 <style>
   :root {
     --bg: #faf9f6; --card: #ffffff; --text: #1f2937; --muted: #6b7280;
-    --accent: #1d4ed8; --accent-soft: #eff6ff; --border: #e5e7eb;
+    --accent: #3b82f6; --accent-soft: #eff6ff; --pastel-bg: #bfdbfe; --pastel-hover: #93c5fd; --pastel-border: #93c5fd; --pastel-text: #1e3a8a; --border: #e5e7eb;
     --link: #1d4ed8; --amber: #b45309; --amber-border: #fcd34d;
     --green: #15803d; --green-soft: #f0fdf4; --green-border: #86efac;
     --taxi-bg: #fef3c7;
@@ -35,7 +35,7 @@
   h1 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; line-height: 1.25; }
   .tally-open {
     flex-shrink: 0; min-height: 40px; padding: 6px 12px; border-radius: 999px;
-    border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 0.85rem; font-weight: 600;
+    border: 1px solid var(--pastel-border); background: var(--pastel-bg); color: var(--pastel-text); font-size: 0.85rem; font-weight: 600;
   }
   .tray-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 0 6px; font-size: 0.8rem; color: var(--muted); }
   .progress-text { font-weight: 700; color: var(--accent); white-space: nowrap; }
@@ -56,19 +56,19 @@
     box-shadow: 0 1px 2px rgba(0,0,0,0.05);
   }
   .chip .g { font-weight: 500; opacity: .85; }
-  .chip.selected { background: var(--accent); color: #fff; box-shadow: 0 0 0 3px rgba(29,78,216,.28); }
+  .chip.selected { background: var(--pastel-bg); border-color: var(--accent); color: var(--pastel-text); box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
   .chip.dragging-src { opacity: .35; }
-  .chip.assigned { background: var(--accent); color: #fff; padding-right: 2px; }
+  .chip.assigned { background: var(--pastel-bg); border-color: var(--pastel-border); color: var(--pastel-text); padding-right: 2px; }
   .chip .x {
     display: inline-flex; align-items: center; justify-content: center;
     width: 40px; height: 40px; margin: -2px 0; border: 0; border-radius: 999px;
-    background: rgba(255,255,255,.18); color: #fff; font-size: 1.2rem; line-height: 1; touch-action: manipulation;
+    background: rgba(30,58,138,.12); color: var(--pastel-text); font-size: 1.2rem; line-height: 1; touch-action: manipulation;
   }
-  .chip .x:hover { background: rgba(255,255,255,.32); }
+  .chip .x:hover { background: rgba(30,58,138,.22); }
   .ghost {
     position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none;
     transform: translate(-50%, -130%);
-    padding: 8px 14px; border-radius: 999px; background: var(--accent); color: #fff;
+    padding: 8px 14px; border-radius: 999px; background: var(--pastel-bg); border: 1.5px solid var(--accent); color: var(--pastel-text);
     font-weight: 700; font-size: 0.9rem; white-space: nowrap;
     box-shadow: 0 8px 20px rgba(0,0,0,.25); opacity: .95;
   }
@@ -91,7 +91,7 @@
     min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
     background: #fff; color: var(--text); font-size: 0.85rem; font-weight: 600;
   }
-  .filter[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter[aria-pressed="true"] { background: var(--pastel-bg); color: var(--pastel-text); border-color: var(--pastel-border); }
   .group-title { margin: 16px 0 8px; font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 
   .rest {
@@ -132,8 +132,8 @@
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
   .btn { min-height: 42px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.9rem; font-weight: 600; }
   .btn:hover { background: #f3f4f6; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { background: #1e40af; }
+  .btn.primary { background: var(--pastel-bg); border-color: var(--pastel-border); color: var(--pastel-text); }
+  .btn.primary:hover { background: var(--pastel-hover); }
   .btn.danger { color: #b91c1c; }
   .share-out { margin-top: 10px; }
   .share-out textarea { width: 100%; min-height: 160px; font-size: 0.85rem; resize: vertical; }
