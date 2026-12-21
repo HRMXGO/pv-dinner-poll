@@ -73,7 +73,56 @@
     box-shadow: 0 8px 20px rgba(0,0,0,.25); opacity: .95;
   }
 
-  .intro { margin: 0 0 14px; color: var(--muted); font-size: 0.93rem; }
+  .how-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin: 0 0 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .how-title {
+    margin: 0 0 8px; font-size: 0.88rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .how-sub { font-size: 0.76rem; font-weight: 500; color: var(--muted); }
+  .how-demo {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    margin-bottom: 8px; flex-wrap: nowrap;
+  }
+  .how-chip {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 5px 10px; border-radius: 10px; line-height: 1.15; flex-shrink: 0;
+    background: var(--pastel-bg); border: 1.5px solid var(--pastel-border); color: var(--pastel-text);
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.12);
+    animation: howNudge 2.4s ease-in-out infinite;
+  }
+  .how-chip strong { font-size: 0.78rem; font-weight: 800; }
+  .how-chip span { font-size: 0.66rem; font-weight: 600; opacity: 0.9; }
+  .how-arrow {
+    color: var(--accent); font-size: 1rem; font-weight: 800; flex-shrink: 0; line-height: 1;
+  }
+  .how-card-mini {
+    flex: 1; min-width: 0; max-width: 210px; background: #fff;
+    border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px;
+  }
+  .how-card-name { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .how-drop {
+    border: 1.5px dashed #93c5fd; background: #eff6ff; color: #1d4ed8;
+    border-radius: 8px; padding: 5px 8px; font-size: 0.72rem; font-weight: 600;
+    text-align: center;
+  }
+  @keyframes howNudge {
+    0%, 100% { transform: translateX(0); }
+    45% { transform: translateX(6px); }
+    65% { transform: translateX(6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .how-chip { animation: none; }
+  }
+  .how-steps {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 3px;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .how-steps b { color: var(--text); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
   h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); }
   .ref { border-color: #d1d5db; background: #fcfcfb; }
@@ -249,7 +298,24 @@
 </div>
 
 <div class="container">
-  <p class="intro">Pick a restaurant for each open dinner night. <b>Drag</b> a date chip from the left column onto a restaurant, or <b>tap</b> a date and then tap a restaurant. Places marked <b>🚕 Taxi / Ride</b> need a car or ride from the penthouse. When you're done, share your vote with the group.</p>
+  <section class="how-card" aria-label="How this poll works">
+    <div class="how-title">
+      <span>How this poll works</span>
+      <span class="how-sub">Drag or tap · 5 open nights</span>
+    </div>
+    <div class="how-demo" aria-hidden="true">
+      <div class="how-chip"><strong>Sat 12/26</strong><span>4 guests</span></div>
+      <div class="how-arrow">→</div>
+      <div class="how-card-mini">
+        <div class="how-card-name">Restaurant card</div>
+        <div class="how-drop">Drop a date here</div>
+      </div>
+    </div>
+    <ul class="how-steps">
+      <li>1. <b>Drag</b> a date chip into a restaurant's blue drop area (or <b>tap</b> a date, then tap a restaurant).</li>
+      <li>2. Type <b>your name</b> and hit <b>Share / Copy My Vote</b> at the bottom.</li>
+    </ul>
+  </section>
 
   <section class="card ref" aria-label="Already booked reference">
     <h2>📌 Already booked · price &amp; quality benchmark</h2>
