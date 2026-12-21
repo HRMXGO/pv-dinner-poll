@@ -935,10 +935,10 @@
       var rRect = drop.getBoundingClientRect();
       var cx = (rRect.left + rRect.width / 2) - dRect.left;
       var cy = (rRect.top + rRect.height / 2) - dRect.top;
-      for (var i = 0; i < 26; i++) {
+      for (var i = 0; i < 34; i++) {
         var p = document.createElement('span');
         p.className = 'how-confetti';
-        var angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.3;
+        var angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.3;
         var dist = 36 + Math.random() * 68;
         p.style.left = cx + 'px';
         p.style.top = cy + 'px';
@@ -951,19 +951,28 @@
       }
     }
 
+    var FUNNY_MSGS = [
+      'Congrats! You officially passed Vacation Tech 101!',
+      'Congrats! You just earned a margarita in Vallarta!',
+      'Congrats! Basically a software engineer now!',
+      'Congrats! Your PhD in Drag-and-Drop is in the mail!'
+    ];
+    var msgIdx = 0;
+
     function celebrate() {
       if (resetTimer) clearTimeout(resetTimer);
       chip.classList.remove('is-dragging');
       chip.classList.add('is-done');
       drop.classList.remove('is-over');
       drop.classList.add('is-success');
-      drop.textContent = '✓ Correct! Ready to vote';
+      drop.textContent = FUNNY_MSGS[msgIdx % FUNNY_MSGS.length];
+      msgIdx++;
       burstConfetti();
       resetTimer = setTimeout(function () {
         chip.classList.remove('is-done');
         drop.classList.remove('is-success');
         drop.textContent = 'Drop a date here (try it!)';
-      }, 2600);
+      }, 3200);
     }
 
     function isOverDrop(x, y) {
