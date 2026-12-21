@@ -83,8 +83,9 @@
   }
   .how-sub { font-size: 0.76rem; font-weight: 500; color: var(--muted); }
   .how-demo {
+    position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    padding: 10px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
     margin-bottom: 8px; flex-wrap: nowrap;
   }
   .how-chip {
@@ -93,21 +94,52 @@
     background: var(--pastel-bg); border: 1.5px solid var(--pastel-border); color: var(--pastel-text);
     box-shadow: 0 2px 6px rgba(30, 58, 138, 0.12);
     animation: howNudge 2.4s ease-in-out infinite;
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
   }
+  .how-chip:active { cursor: grabbing; }
+  .how-chip.is-dragging { opacity: 0.35; animation: none; }
+  .how-chip.is-done { opacity: 0.25; animation: none; pointer-events: none; }
   .how-chip strong { font-size: 0.78rem; font-weight: 800; }
   .how-chip span { font-size: 0.66rem; font-weight: 600; opacity: 0.9; }
   .how-arrow {
     color: var(--accent); font-size: 1rem; font-weight: 800; flex-shrink: 0; line-height: 1;
   }
   .how-card-mini {
-    flex: 1; min-width: 0; max-width: 210px; background: #fff;
+    flex: 1; min-width: 0; max-width: 220px; background: #fff;
     border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px;
   }
   .how-card-name { font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
   .how-drop {
     border: 1.5px dashed #93c5fd; background: #eff6ff; color: #1d4ed8;
     border-radius: 8px; padding: 5px 8px; font-size: 0.72rem; font-weight: 600;
-    text-align: center;
+    text-align: center; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .how-drop.is-over {
+    background: #dbeafe; border-color: #2563eb; border-style: solid; color: #1e3a8a;
+    transform: scale(1.03);
+  }
+  .how-drop.is-success {
+    background: #ecfdf5; border-color: #10b981; border-style: solid; color: #047857;
+    font-weight: 700;
+  }
+  .how-ghost {
+    position: fixed; z-index: 9999; pointer-events: none;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 5px 10px; border-radius: 10px; line-height: 1.15;
+    background: var(--pastel-bg); border: 1.5px solid #2563eb; color: var(--pastel-text);
+    box-shadow: 0 8px 20px rgba(30, 58, 138, 0.25); transform: translate(-50%, -50%) scale(1.06);
+  }
+  .how-ghost strong { font-size: 0.78rem; font-weight: 800; }
+  .how-ghost span { font-size: 0.66rem; font-weight: 600; opacity: 0.9; }
+  .how-confetti {
+    position: absolute; width: 7px; height: 7px; border-radius: 2px;
+    pointer-events: none; z-index: 5;
+    animation: howConfettiPop 900ms cubic-bezier(0.12, 0.8, 0.25, 1) forwards;
+  }
+  @keyframes howConfettiPop {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7); opacity: 0; }
   }
   @keyframes howNudge {
     0%, 100% { transform: translateX(0); }
@@ -311,12 +343,12 @@
       <span>How this poll works</span>
       <span class="how-sub">5 open nights</span>
     </div>
-    <div class="how-demo" aria-hidden="true">
-      <div class="how-chip"><strong>Sat 12/26</strong><span>4 guests</span></div>
-      <div class="how-arrow">→</div>
+    <div class="how-demo" id="howDemo" aria-label="Interactive drag-and-drop practice">
+      <div class="how-chip" id="howChip" role="button" tabindex="0" title="Try dragging me onto the drop area"><strong>Sat 12/26</strong><span>4 guests</span></div>
+      <div class="how-arrow" aria-hidden="true">→</div>
       <div class="how-card-mini">
         <div class="how-card-name">Restaurant card</div>
-        <div class="how-drop">Drop a date here</div>
+        <div class="how-drop" id="howDrop">Drop a date here (try it!)</div>
       </div>
     </div>
     <ul class="how-steps">
@@ -889,6 +921,96 @@
     toast(r === 'dup' ? b.name + "'s vote is already in the tally" : "Added " + b.name + "'s vote to the Group Tally ✓");
   }
   window.addEventListener('hashchange', handleHash);
+
+
+  // Interactive practice demo inside "How this poll works" (isolated from real poll state)
+  (function initHowDemo() {
+    var demo = $('howDemo'), chip = $('howChip'), drop = $('howDrop');
+    if (!demo || !chip || !drop) return;
+    var resetTimer = null;
+    var COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444'];
+
+    function burstConfetti() {
+      var dRect = demo.getBoundingClientRect();
+      var rRect = drop.getBoundingClientRect();
+      var cx = (rRect.left + rRect.width / 2) - dRect.left;
+      var cy = (rRect.top + rRect.height / 2) - dRect.top;
+      for (var i = 0; i < 26; i++) {
+        var p = document.createElement('span');
+        p.className = 'how-confetti';
+        var angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.3;
+        var dist = 36 + Math.random() * 68;
+        p.style.left = cx + 'px';
+        p.style.top = cy + 'px';
+        p.style.background = COLORS[i % COLORS.length];
+        p.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+        p.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 14) + 'px');
+        p.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 540) + 'deg');
+        demo.appendChild(p);
+        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 950); })(p);
+      }
+    }
+
+    function celebrate() {
+      if (resetTimer) clearTimeout(resetTimer);
+      chip.classList.remove('is-dragging');
+      chip.classList.add('is-done');
+      drop.classList.remove('is-over');
+      drop.classList.add('is-success');
+      drop.textContent = '✓ Correct! Ready to vote';
+      burstConfetti();
+      resetTimer = setTimeout(function () {
+        chip.classList.remove('is-done');
+        drop.classList.remove('is-success');
+        drop.textContent = 'Drop a date here (try it!)';
+      }, 2600);
+    }
+
+    function isOverDrop(x, y) {
+      var r = drop.getBoundingClientRect();
+      return x >= r.left - 14 && x <= r.right + 14 && y >= r.top - 14 && y <= r.bottom + 14;
+    }
+
+    var dragging = false, ghost = null, activeId = null;
+    chip.addEventListener('pointerdown', function (e) {
+      if (chip.classList.contains('is-done')) return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      dragging = true;
+      activeId = e.pointerId;
+      try { chip.setPointerCapture(activeId); } catch (err) {}
+      chip.classList.add('is-dragging');
+      ghost = document.createElement('div');
+      ghost.className = 'how-ghost';
+      ghost.innerHTML = chip.innerHTML;
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+      document.body.appendChild(ghost);
+    });
+
+    chip.addEventListener('pointermove', function (e) {
+      if (!dragging || !ghost) return;
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+      drop.classList.toggle('is-over', isOverDrop(e.clientX, e.clientY));
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      try { if (activeId !== null) chip.releasePointerCapture(activeId); } catch (err) {}
+      activeId = null;
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      ghost = null;
+      chip.classList.remove('is-dragging');
+      var hit = e && typeof e.clientX === 'number' && isOverDrop(e.clientX, e.clientY);
+      drop.classList.remove('is-over');
+      if (hit) celebrate();
+    }
+
+    chip.addEventListener('pointerup', endDrag);
+    chip.addEventListener('pointercancel', endDrag);
+  })();
 
   function syncHeaderH() {
     document.documentElement.style.setProperty('--header-h', Math.floor($('tray').getBoundingClientRect().height) + 'px');
