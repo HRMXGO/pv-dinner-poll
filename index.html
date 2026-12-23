@@ -361,15 +361,16 @@
   <section class="card ref" aria-label="Already booked reference">
     <h2>📌 Already booked · price &amp; quality benchmark</h2>
     <p class="ref-note">These two dinners are set — use them to compare prices. They are not part of the poll.</p>
+    <p class="ref-note">Prices are per person. “All-in” ≈ 1 starter + 1 main + 1 drink + tax + 15% tip, where drink prices are posted; otherwise noted as food + tip (drinks extra).</p>
     <div class="ref-item">
       <div class="ref-date">Tue 12/29 · 10 guests</div>
       <div><span class="ref-name">Mar y Vino</span> · <span class="ref-name">Reservation time: 8:00 PM</span> · <a class="web" style="min-height:28px" href="https://maryvino.com/" target="_blank" rel="noopener">Website ↗</a></div>
-      <div class="price">~MXN 1,150/pp (starter, main &amp; cocktail; booking is currently for 8, updating to 10)</div>
+      <div class="price">~MXN 1,155–1,590/pp all-in (starter, main, drink, tax &amp; 15% tip; booking is currently for 8, updating to 10)</div>
     </div>
     <div class="ref-item">
       <div class="ref-date">Wed 12/30 · 10 guests</div>
       <div><span class="ref-name">River Cafe</span> · <span class="ref-name">Reservation time: 8:00 PM</span> · <a class="web" style="min-height:28px" href="https://www.rivercafe.com.mx/" target="_blank" rel="noopener">Website ↗</a></div>
-      <div class="price">~MXN 1,000–1,100/pp (food only; add ~MXN 200–350 for a drink; tip extra)</div>
+      <div class="price">~MXN 1,200–1,655/pp all-in (starter, main, drink, tax &amp; 15% tip)</div>
     </div>
   </section>
 
@@ -450,15 +451,15 @@
     { id: 'd01', label: 'Fri 1/1', short: 'Fri 1/1', guests: 3 }
   ];
   var RESTS = [
-    { id: 'yeo', name: 'Yeo Zona Romántica', url: 'https://www.yeococinajaponesa.mx/en/', ride: false, price: '~MXN 850–1,000/pp (incl. a cocktail)' },
-    { id: 'raices', name: 'Raíces Resto Bar', url: 'https://raicespuertovallarta.mx/', ride: false, price: 'MXN 780/pp (3-course menu, drinks extra)' },
-    { id: 'dorado', name: 'El Dorado', url: 'https://www.eldoradopvr.com/', ride: false, price: '~MXN 850–1,050/pp (food only)', place: 'Los Muertos Beach' },
-    { id: 'palapa', name: 'La Palapa', url: 'https://www.lapalapapv.com/', ride: false, price: '~MXN 900–1,050/pp regular menu (served NYE too); NYE party MXN 5,200 (5-course, open bar, DJ, tax & tip)' },
-    { id: 'icu', name: 'Icú', url: 'https://restauranteicu.com/', ride: false, price: '~MXN 900–1,000/pp à la carte w/ cocktail (tasting: 1,050 / 1,450; open Fri 1/1)' },
-    { id: 'ita', name: 'Ita', url: 'https://www.itapuertovallarta.com/', ride: true, price: '~MXN 750–850/pp (food only; 5-course tasting 1,200)' },
-    { id: 'cappella', name: 'La Cappella', url: 'https://linktr.ee/lacappellapv', ride: true, price: '~MXN 900–1,100/pp (incl. a cocktail)' },
-    { id: 'barcelona', name: 'Barcelona Tapas', url: 'https://www.barcelonatapas.net/', ride: true, price: '~MXN 700–1,000/pp (2–3 tapas each)' },
-    { id: 'bistro', name: 'Le Bistro', url: 'https://www.lebistropv.com/events/new-years-eve', ride: true, price: '~MXN 900–1,050/pp regular menu (served NYE too); NYE gala MXN 4,250 (5-course, open bar, tax & tip; Isla Río Cuale)' },
+    { id: 'yeo', name: 'Yeo Zona Romántica', url: 'https://www.yeococinajaponesa.mx/en/', ride: false, price: '~MXN 945–1,295/pp all-in' },
+    { id: 'raices', name: 'Raíces Resto Bar', url: 'https://raicespuertovallarta.mx/', ride: false, price: '~MXN 897/pp 3-course set + tip (drinks extra); à la carte ~MXN 665–910 food + tip' },
+    { id: 'dorado', name: 'El Dorado', url: 'https://www.eldoradopvr.com/', ride: false, price: '~MXN 1,255–1,655/pp all-in', place: 'Los Muertos Beach' },
+    { id: 'palapa', name: 'La Palapa', url: 'https://www.lapalapapv.com/', ride: false, price: '~MXN 875–1,225/pp regular menu, food + tip (drinks extra; served NYE too); NYE party MXN 5,200 all-in (5-course, open bar, DJ)' },
+    { id: 'icu', name: 'Icú', url: 'https://restauranteicu.com/', ride: false, price: '~MXN 970–1,230/pp à la carte all-in (tastings: MXN 1,050 / 1,450; open Fri 1/1)' },
+    { id: 'ita', name: 'Ita', url: 'https://www.itapuertovallarta.com/', ride: true, price: '~MXN 735–955/pp food + tip (drinks extra); 5-course tasting MXN 1,200' },
+    { id: 'cappella', name: 'La Cappella', url: 'https://linktr.ee/lacappellapv', ride: true, price: '~MXN 1,035–1,430/pp all-in; NYE gala MXN 4,950 (drinks extra)' },
+    { id: 'barcelona', name: 'Barcelona Tapas', url: 'https://www.barcelonatapas.net/', ride: true, price: '~MXN 890–1,830/pp all-in (2–3 plates + cocktail + tip)' },
+    { id: 'bistro', name: 'Le Bistro', url: 'https://www.lebistropv.com/events/new-years-eve', ride: true, price: '~MXN 1,120–1,355/pp regular menu all-in (served NYE too); NYE gala MXN 4,250 (5-course, open bar; Isla Río Cuale)' },
     { id: 'madalena', name: 'La Madalena', url: 'https://www.instagram.com/lamadalena_mx/', ride: true, price: 'Price varies (not listed online)' }
   ];
   var STORE_KEY = 'pvDinnerPoll.v1';
